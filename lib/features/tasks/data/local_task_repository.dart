@@ -23,16 +23,17 @@ class LocalTaskRepository extends TaskRepository {
   }
 
   @override
-  Task createTask({
+  Future<Task> createTask({
+    String? title,
     required int userId,
     required String description,
     required String priority,
-  }) {
+  }) async {
     final id =
         _tasks.fold<int>(0, (max, task) => task.id > max ? task.id : max) + 1;
     final task = Task.fromJson({
       'id': id,
-      'title': 'Nueva tarea $id',
+      'title': title ?? 'Nueva tarea $id',
       'description': description,
       'priority': priority,
       'isCompleted': false,
@@ -43,12 +44,25 @@ class LocalTaskRepository extends TaskRepository {
   }
 
   @override
-  bool setCompleted(int id, bool isCompleted) {
+  Future<bool> setCompleted(int id, bool isCompleted) async {
     final index = _tasks.indexWhere((task) => task.id == id);
     if (index < 0 || _tasks[index].isCompleted == isCompleted) return false;
     final updated = List<Task>.of(_tasks);
     updated[index] = updated[index].copyWith(isCompleted: isCompleted);
     _save(updated);
     return true;
+  }
+
+  @override
+  Future<void> updateTask(Task task) async {
+    _save([
+      for (final item in _tasks)
+        if (item.id == task.id) task else item,
+    ]);
+  }
+
+  @override
+  Future<void> deleteTask(int id) async {
+    _save(_tasks.where((task) => task.id != id).toList());
   }
 }

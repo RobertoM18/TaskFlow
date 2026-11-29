@@ -16,36 +16,32 @@ void main() {
     'completed': false,
   };
 
-  test(
-    'GET filtrado y cambios locales; recargar restaura el valor remoto',
-    () async {
-      final adapter = ApiAdapter((_) => jsonResponse([row]));
-      final dio = testDio(adapter);
-      final repository = RemoteTaskRepository(TaskApiService(dio: dio));
-      final vm = TasksViewModel(repository, userId: TaskApiService.userId);
-      addTearDown(() => dio.close());
-      addTearDown(repository.dispose);
-      addTearDown(vm.dispose);
-      await vm.loadTasks();
-      expect(adapter.requests.single.method, 'GET');
-      expect(
-        adapter.requests.single.uri.toString(),
-        'https://jsonplaceholder.typicode.com/todos?userId=2',
-      );
-      expect(vm.tasks.single.id, 21);
-      expect(vm.tasks.single.priority, 'Sin prioridad (API)');
-      expect(vm.canCreateTasks, isFalse);
-      vm.addTask();
-      expect(vm.tasks, hasLength(1));
-      expect(vm.toggleTask(21), isTrue);
-      expect(vm.tasks.single.isCompleted, isTrue);
-      expect(adapter.requests, hasLength(1));
-      expect(() => repository.tasks.clear(), throwsUnsupportedError);
-      await vm.loadTasks();
-      expect(adapter.requests, hasLength(2));
-      expect(vm.tasks.single.isCompleted, isFalse);
-    },
-  );
+  test('GET filtrado y PATCH; recargar restaura el valor remoto', () async {
+    final adapter = ApiAdapter((_) => jsonResponse([row]));
+    final dio = testDio(adapter);
+    final repository = RemoteTaskRepository(TaskApiService(dio: dio));
+    final vm = TasksViewModel(repository, userId: TaskApiService.userId);
+    addTearDown(() => dio.close());
+    addTearDown(repository.dispose);
+    addTearDown(vm.dispose);
+    await vm.loadTasks();
+    expect(adapter.requests.single.method, 'GET');
+    expect(
+      adapter.requests.single.uri.toString(),
+      'https://jsonplaceholder.typicode.com/todos?userId=2',
+    );
+    expect(vm.tasks.single.id, 21);
+    expect(vm.tasks.single.priority, 'Sin prioridad (API)');
+    expect(vm.canCreateTasks, isTrue);
+    expect(vm.tasks, hasLength(1));
+    expect(await vm.toggleTask(21), isTrue);
+    expect(vm.tasks.single.isCompleted, isTrue);
+    expect(adapter.requests, hasLength(2));
+    expect(() => repository.tasks.clear(), throwsUnsupportedError);
+    await vm.loadTasks();
+    expect(adapter.requests, hasLength(3));
+    expect(vm.tasks.single.isCompleted, isFalse);
+  });
 
   test(
     'Rechaza respuestas sin lista, campos inválidos, duplicados y otro usuario',

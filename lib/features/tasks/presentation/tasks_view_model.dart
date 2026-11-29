@@ -13,15 +13,18 @@ class TasksViewModel extends ChangeNotifier {
   final int userId;
   static const dailyGoal = 5;
   bool _isLoading = false;
+  bool _isSaving = false;
+  bool get isSaving => _isSaving;
   bool _disposed = false;
   String? _errorMessage;
   bool get isLoading => _isLoading;
   bool get isEmpty => !isLoading && errorMessage == null && tasks.isEmpty;
   String? get errorMessage => _errorMessage;
-  bool get canCreateTasks => _repository.canCreateTasks && !isLoading;
+  bool get canCreateTasks =>
+      _repository.canCreateTasks && !isLoading && !isSaving;
 
   Future<void> loadTasks() async {
-    if (_isLoading || _disposed) return;
+    if (_isLoading || _isSaving || _disposed) return;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -57,25 +60,62 @@ class TasksViewModel extends ChangeNotifier {
     return null;
   }
 
-  void addTask() {
+  Future<void> addTask() async {
     if (!canCreateTasks) return;
-    _repository.createTask(
+    await _repository.createTask(
       userId: userId,
       description: 'Tarea agregada desde TaskFlow.',
       priority: 'Media',
     );
   }
 
-  bool completeNextTask() {
+  Future<bool> completeNextTask() async {
     for (final task in tasks) {
-      if (!task.isCompleted) return _repository.setCompleted(task.id, true);
+      if (!task.isCompleted) {
+        await updateTask(task.copyWith(isCompleted: true));
+        return true;
+      }
     }
     return false;
   }
 
-  bool toggleTask(int id) {
+  Future<bool> toggleTask(int id) async {
     final task = taskById(id);
-    return task != null && _repository.setCompleted(id, !task.isCompleted);
+    return task != null &&
+        await _repository.setCompleted(id, !task.isCompleted);
+  }
+
+  Future<void> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    await _mutate(() async {
+      await _repository.createTask(
+        title: title,
+        userId: userId,
+        description: description,
+        priority: priority,
+      );
+    });
+  }
+
+  Future<void> updateTask(Task task) =>
+      _mutate(() => _repository.updateTask(task));
+  Future<void> deleteTask(int id) => _mutate(() => _repository.deleteTask(id));
+
+  Future<void> _mutate(Future<void> Function() operation) async {
+    if (_isSaving || _isLoading || _disposed) {
+      throw StateError('Operación en curso');
+    }
+    _isSaving = true;
+    notifyListeners();
+    try {
+      await operation();
+    } finally {
+      _isSaving = false;
+      if (!_disposed) notifyListeners();
+    }
   }
 
   void _onTasksChanged() {

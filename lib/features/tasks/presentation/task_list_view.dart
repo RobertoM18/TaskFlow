@@ -16,24 +16,36 @@ class TaskListView extends StatelessWidget {
   static const motivationalMessage =
       '¡Sigue así! Cada tarea completada te acerca más a tu objetivo.';
 
-  void _addTask(BuildContext context) {
-    context.read<TasksViewModel>().addTask();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('¡Nueva tarea agregada!'),
-        duration: Duration(seconds: 2),
-      ),
-    );
+  Future<void> _addTask(BuildContext context) async {
+    final draft = await context.push<TaskDraft>('/new');
+    if (!context.mounted || draft == null) return;
+    try {
+      await context.read<TasksViewModel>().createTask(
+        draft.title,
+        draft.description,
+        draft.priority,
+      );
+      if (context.mounted) _message(context, 'Tarea creada');
+    } catch (_) {
+      if (context.mounted) _message(context, 'No se pudo crear la tarea');
+    }
   }
 
-  void _completeTask(BuildContext context) {
-    if (!context.read<TasksViewModel>().completeNextTask()) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('¡Tarea completada con éxito!'),
-        duration: Duration(seconds: 2),
-      ),
-    );
+  void _message(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _completeTask(BuildContext context) async {
+    try {
+      final changed = await context.read<TasksViewModel>().completeNextTask();
+      if (context.mounted && changed) {
+        _message(context, '¡Tarea completada con éxito!');
+      }
+    } catch (_) {
+      if (context.mounted) _message(context, 'No se pudo actualizar');
+    }
   }
 
   @override
@@ -41,13 +53,7 @@ class TaskListView extends StatelessWidget {
     final viewModel = context.watch<TasksViewModel>();
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final draft = await context.push<TaskDraft>('/new');
-          if (!context.mounted || draft == null) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Formulario válido: ${draft.title}')),
-          );
-        },
+        onPressed: viewModel.canCreateTasks ? () => _addTask(context) : null,
         icon: const Icon(Icons.add),
         label: const Text('Nueva tarea'),
       ),
@@ -63,7 +69,7 @@ class TaskListView extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Actualizar tareas',
-            onPressed: viewModel.isLoading
+            onPressed: viewModel.isLoading || viewModel.isSaving
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
@@ -187,7 +193,9 @@ class TaskListView extends StatelessWidget {
 
                             Expanded(
                               child: OutlinedButton.icon(
-                                onPressed: viewModel.pendingTasks > 0
+                                onPressed:
+                                    viewModel.pendingTasks > 0 &&
+                                        !viewModel.isSaving
                                     ? () => _completeTask(context)
                                     : null,
                                 icon: const Icon(Icons.check),

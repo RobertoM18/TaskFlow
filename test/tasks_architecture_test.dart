@@ -19,36 +19,39 @@ class InspectableRepository extends LocalTaskRepository {
   bool get hasObservers => hasListeners;
 }
 
-void main() {
-  test('Acciones recorren VM, Repository y Service; ambos VM ven cambios', () {
-    final service = LocalTaskService();
-    final repository = LocalTaskRepository(service);
-    final list = TasksViewModel(repository, userId: demoUserId);
-    final detail = TasksViewModel(repository, userId: demoUserId);
-    addTearDown(repository.dispose);
-    addTearDown(list.dispose);
-    addTearDown(detail.dispose);
-    var notifications = 0;
-    detail.addListener(() => notifications++);
-    expect(list.pendingTasks, 4);
-    list.addTask();
-    expect(detail.taskById(6)?.title, 'Nueva tarea 6');
-    expect(service.readTasks(), hasLength(6));
-    expect(detail.toggleTask(6), isTrue);
-    expect(list.pendingTasks, 4);
-    expect(list.completedTasks, 2);
-    expect(service.readTasks().last['isCompleted'], isTrue);
-    expect(notifications, 2);
-    expect(detail.toggleTask(999), isFalse);
-    expect(notifications, 2);
-    expect(() => repository.tasks.clear(), throwsUnsupportedError);
-    expect(() => list.tasks.clear(), throwsUnsupportedError);
-    final snapshot = service.readTasks();
-    snapshot.first['title'] = 'Cambio externo';
-    expect(service.readTasks().first['title'], demoTasks.first.title);
-  });
+void main() async {
+  test(
+    'Acciones recorren VM, Repository y Service; ambos VM ven cambios',
+    () async {
+      final service = LocalTaskService();
+      final repository = LocalTaskRepository(service);
+      final list = TasksViewModel(repository, userId: demoUserId);
+      final detail = TasksViewModel(repository, userId: demoUserId);
+      addTearDown(repository.dispose);
+      addTearDown(list.dispose);
+      addTearDown(detail.dispose);
+      var notifications = 0;
+      detail.addListener(() => notifications++);
+      expect(list.pendingTasks, 4);
+      await list.addTask();
+      expect(detail.taskById(6)?.title, 'Nueva tarea 6');
+      expect(service.readTasks(), hasLength(6));
+      expect(await detail.toggleTask(6), isTrue);
+      expect(list.pendingTasks, 4);
+      expect(list.completedTasks, 2);
+      expect(service.readTasks().last['isCompleted'], isTrue);
+      expect(notifications, 2);
+      expect(await detail.toggleTask(999), isFalse);
+      expect(notifications, 2);
+      expect(() => repository.tasks.clear(), throwsUnsupportedError);
+      expect(() => list.tasks.clear(), throwsUnsupportedError);
+      final snapshot = service.readTasks();
+      snapshot.first['title'] = 'Cambio externo';
+      expect(service.readTasks().first['title'], demoTasks.first.title);
+    },
+  );
 
-  test('Estado vacío, meta diaria y tareas de otro usuario', () {
+  test('Estado vacío, meta diaria y tareas de otro usuario', () async {
     final service = LocalTaskService(
       initialTasks: [
         {...demoTasks.first.toJson(), 'id': 20, 'userId': 2},
@@ -59,12 +62,12 @@ void main() {
     addTearDown(repository.dispose);
     addTearDown(vm.dispose);
     expect(vm.tasks, isEmpty);
-    expect(vm.completeNextTask(), isFalse);
-    expect(vm.toggleTask(20), isFalse);
+    expect(await vm.completeNextTask(), isFalse);
+    expect(await vm.toggleTask(20), isFalse);
     expect(vm.taskById(null), isNull);
     for (var i = 0; i < 7; i++) {
-      vm.addTask();
-      expect(vm.completeNextTask(), isTrue);
+      await vm.addTask();
+      expect(await vm.completeNextTask(), isTrue);
     }
     expect(vm.tasks.first.id, 21);
     expect(vm.completedTasks, TasksViewModel.dailyGoal);
@@ -73,15 +76,15 @@ void main() {
     expect(repository.tasks.first.isCompleted, isFalse);
   });
 
-  test('Un fallo de Service no publica cambios ni notificaciones', () {
+  test('Un fallo de Service no publica cambios ni notificaciones', () async {
     final repository = LocalTaskRepository(FailingService());
     final vm = TasksViewModel(repository, userId: demoUserId);
     addTearDown(repository.dispose);
     addTearDown(vm.dispose);
     var notifications = 0;
     vm.addListener(() => notifications++);
-    expect(vm.addTask, throwsStateError);
-    expect(() => vm.toggleTask(1), throwsStateError);
+    await expectLater(vm.addTask(), throwsStateError);
+    await expectLater(vm.toggleTask(1), throwsStateError);
     expect(vm.tasks, hasLength(5));
     expect(vm.taskById(1)?.isCompleted, isFalse);
     expect(notifications, 0);
@@ -89,7 +92,7 @@ void main() {
 
   test(
     'Dispose desconecta el VM y cada repositorio local es independiente',
-    () {
+    () async {
       final repository = InspectableRepository();
       final other = LocalTaskRepository(LocalTaskService());
       final vm = TasksViewModel(repository, userId: demoUserId);
@@ -98,7 +101,7 @@ void main() {
       expect(repository.hasObservers, isTrue);
       vm.dispose();
       expect(repository.hasObservers, isFalse);
-      repository.setCompleted(1, true);
+      await repository.setCompleted(1, true);
       expect(other.tasks.first.isCompleted, isFalse);
     },
   );

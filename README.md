@@ -338,6 +338,37 @@ Evidencia renderizada mediante pruebas de widgets:
 Las pruebas también verifican recuperación sin reiniciar, consultas no duplicadas y continuidad del detalle. Se mantienen los tests de las tareas locales y las capturas previas, actualizando únicamente el listado para incluir el nuevo botón de la barra.
 
 
+## Sesión 10: crear, editar y eliminar con HTTP
+
+Este avance reemplaza el mensaje temporal de la sesión 9. **Nueva tarea** y **Agregar** abren `/new`; al guardar un borrador válido se envía `POST /todos` con `title`, `completed: false` y `userId: 2`. La descripción y la prioridad se conservan localmente. La fecha opcional sigue siendo parte del borrador; no se envía ni se almacena en `Task`.
+
+En el detalle, **Editar título** valida un mínimo de tres caracteres y envía `PATCH /todos/{id}` con `title` y `completed`. Cambiar el estado también envía PATCH. **Eliminar tarea** muestra un diálogo: Cancelar no realiza ninguna petición; Eliminar espera `DELETE /todos/{id}` y regresa al listado. Los SnackBar de éxito aparecen después de `await`; ante un error se conserva la tarea y se muestra un aviso de fallo.
+
+El Repository sigue siendo la fuente de verdad observable: publica una nueva lista inmutable después de cada operación correcta y el ViewModel notifica a listado y detalle sin duplicar la caché. La implementación local mantiene las cinco tareas originales e implementa el mismo contrato asíncrono.
+
+**JSONPlaceholder simula escrituras y no las persiste.** Recargar o reiniciar recupera los datos originales: una tarea eliminada reaparece y una creada desaparece. Además, el servicio puede repetir el id 201 al crear; el repositorio rechaza un id duplicado para evitar rutas ambiguas (recargar permite empezar otra práctica). Una tarea recién creada no existe realmente en el servidor, por lo que editarla puede fallar: para practicar PATCH se recomienda una tarea de la consulta inicial. Nunca se convierte ese fallo en un éxito local.
+
+### Evidencia antes y después
+
+Capturas renderizadas con pruebas de widgets, interfaz real y adaptador HTTP simulado; no son capturas de un dispositivo ni evidencia de escrituras persistidas:
+
+| Operación | Antes | Después |
+| --- | --- | --- |
+| POST | [Lista inicial](test/evidence/crud_crear_antes.png) | [Tarea creada](test/evidence/crud_crear_despues.png) |
+| PATCH | [Título inicial](test/evidence/crud_editar_antes.png) | [Título actualizado](test/evidence/crud_editar_despues.png) |
+| DELETE | [Confirmación](test/evidence/crud_eliminar_antes.png) | [Lista sin la tarea](test/evidence/crud_eliminar_despues.png) |
+
+`test/crud_test.dart` comprueba métodos, rutas y cuerpos JSON, respuesta pendiente sin cambios prematuros, errores 503 en las tres escrituras, identificadores repetidos, validación del título, cancelación sin DELETE, retorno a la lista y restauración al recargar. La suite conserva las verificaciones de navegación, formulario y repositorio local.
+
+```bash
+flutter pub get
+dart format lib test
+flutter analyze
+flutter test
+```
+
+Las secciones anteriores y la sesión 9 siguiente describen el avance histórico; el comportamiento actual corresponde a esta sesión 10.
+
 ## Sesión 9: formulario de tareas
 
 La acción **Nueva tarea** abre `/new`. El formulario usa `Form`, `GlobalKey<FormState>` y controladores liberados en `dispose`. El título se recorta y debe tener al menos tres caracteres; la descripción es opcional y se recorta. La prioridad permite Alta, Media (por defecto) o Baja. La fecha es opcional: se elige con `showDatePicker`, se puede quitar y no se exige para guardar.

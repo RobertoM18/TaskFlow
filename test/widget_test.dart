@@ -74,6 +74,9 @@ void main() {
     }
     await tester.tap(find.text('Agregar'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Nueva tarea 6');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
     expect(find.text('Pendientes: 5'), findsOneWidget);
     await tester.tap(find.text('Nueva tarea 6'));
     await tester.pumpAndSettle();

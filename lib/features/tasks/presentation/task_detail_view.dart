@@ -4,11 +4,66 @@ import 'package:provider/provider.dart';
 
 import 'tasks_view_model.dart';
 import 'widgets/task_load_status.dart';
+import '../domain/task.dart';
 
 class TaskDetailView extends StatelessWidget {
   const TaskDetailView({super.key, required this.taskId});
 
   final int? taskId;
+
+  Future<void> _update(BuildContext context, Task task) async {
+    try {
+      await context.read<TasksViewModel>().updateTask(task);
+      if (context.mounted) _message(context, 'Tarea actualizada');
+    } catch (_) {
+      if (context.mounted) _message(context, 'No se pudo actualizar');
+    }
+  }
+
+  void _message(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _edit(BuildContext context, Task task) async {
+    final title = await showDialog<String>(
+      context: context,
+      builder: (_) => _EditTitleDialog(title: task.title),
+    );
+    if (!context.mounted || title == null) return;
+    await _update(context, task.copyWith(title: title));
+  }
+
+  Future<void> _delete(BuildContext context, Task task) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar tarea'),
+        content: Text('¿Eliminar ${task.title}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || confirmed != true) return;
+    try {
+      await context.read<TasksViewModel>().deleteTask(task.id);
+      if (context.mounted) {
+        _message(context, 'Tarea eliminada');
+        _back(context);
+      }
+    } catch (_) {
+      if (context.mounted) _message(context, 'No se pudo eliminar la tarea');
+    }
+  }
 
   void _back(BuildContext context) {
     if (context.canPop()) {
@@ -57,8 +112,12 @@ class TaskDetailView extends StatelessWidget {
                       Text('Usuario: ${task.userId}'),
                       const SizedBox(height: 24),
                       FilledButton.icon(
-                        onPressed: () =>
-                            context.read<TasksViewModel>().toggleTask(task.id),
+                        onPressed: viewModel.isSaving
+                            ? null
+                            : () => _update(
+                                context,
+                                task.copyWith(isCompleted: !task.isCompleted),
+                              ),
                         icon: Icon(
                           task.isCompleted
                               ? Icons.undo
@@ -69,6 +128,18 @@ class TaskDetailView extends StatelessWidget {
                               ? 'Marcar como pendiente'
                               : 'Marcar como completada',
                         ),
+                      ),
+                      ElevatedButton(
+                        onPressed: viewModel.isSaving
+                            ? null
+                            : () => _edit(context, task),
+                        child: const Text('Editar título'),
+                      ),
+                      OutlinedButton(
+                        onPressed: viewModel.isSaving
+                            ? null
+                            : () => _delete(context, task),
+                        child: const Text('Eliminar tarea'),
                       ),
                     ],
                     const SizedBox(height: 24),
@@ -83,4 +154,50 @@ class TaskDetailView extends StatelessWidget {
             ),
     );
   }
+}
+
+class _EditTitleDialog extends StatefulWidget {
+  const _EditTitleDialog({required this.title});
+  final String title;
+  @override
+  State<_EditTitleDialog> createState() => _EditTitleDialogState();
+}
+
+class _EditTitleDialogState extends State<_EditTitleDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _controller = TextEditingController(text: widget.title);
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Editar título'),
+    content: Form(
+      key: _form,
+      child: TextFormField(
+        controller: _controller,
+        decoration: const InputDecoration(labelText: 'Título'),
+        validator: (value) => (value?.trim().length ?? 0) < 3
+            ? 'El título debe tener al menos 3 caracteres.'
+            : null,
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancelar'),
+      ),
+      FilledButton(
+        onPressed: () {
+          if (_form.currentState!.validate()) {
+            Navigator.pop(context, _controller.text.trim());
+          }
+        },
+        child: const Text('Guardar'),
+      ),
+    ],
+  );
 }

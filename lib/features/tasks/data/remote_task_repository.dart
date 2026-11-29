@@ -2,7 +2,7 @@ import '../domain/task.dart';
 import 'task_api_service.dart';
 import 'task_repository.dart';
 
-/// Consulta remota; los cambios de estado son solo de la sesión en memoria.
+/// Escrituras HTTP simuladas; conserva los cambios hasta la próxima consulta.
 class RemoteTaskRepository extends TaskRepository {
   RemoteTaskRepository(this._apiService);
   final TaskApiService _apiService;
@@ -11,7 +11,7 @@ class RemoteTaskRepository extends TaskRepository {
   @override
   List<Task> get tasks => _tasks;
   @override
-  bool get canCreateTasks => false;
+  bool get canCreateTasks => true;
   @override
   Future<List<Task>> getTasks() async {
     final loaded = await _apiService.getTasks();
@@ -23,22 +23,55 @@ class RemoteTaskRepository extends TaskRepository {
   }
 
   @override
-  bool setCompleted(int id, bool isCompleted) {
+  Future<bool> setCompleted(int id, bool isCompleted) async {
     final index = _tasks.indexWhere((task) => task.id == id);
     if (index < 0 || _tasks[index].isCompleted == isCompleted) return false;
-    final updated = List<Task>.of(_tasks);
-    updated[index] = updated[index].copyWith(isCompleted: isCompleted);
-    _tasks = List.unmodifiable(updated);
-    notifyListeners();
+    await updateTask(_tasks[index].copyWith(isCompleted: isCompleted));
     return true;
   }
 
   @override
-  Task createTask({
+  Future<Task> createTask({
+    String? title,
     required int userId,
     required String description,
     required String priority,
-  }) => throw UnsupportedError('Creación remota pendiente.');
+  }) async {
+    final response = await _apiService.createTask(title ?? 'Nueva tarea');
+    if (_tasks.any((task) => task.id == response.id)) {
+      throw StateError(
+        'Identificador repetido por la API simulada. Recarga la lista.',
+      );
+    }
+    final task = response.copyWith(
+      description: description,
+      priority: priority,
+    );
+    _publish([..._tasks, task]);
+    return task;
+  }
+
+  void _publish(List<Task> tasks) {
+    if (_disposed) return;
+    _tasks = List.unmodifiable(tasks);
+    notifyListeners();
+  }
+
+  @override
+  Future<void> updateTask(Task task) async {
+    await _apiService.updateTask(task);
+    _publish([
+      for (final item in _tasks)
+        if (item.id == task.id) task else item,
+    ]);
+  }
+
+  @override
+  Future<void> deleteTask(int id) async {
+    await _apiService.deleteTask(id);
+    _publish(_tasks.where((task) => task.id != id).toList());
+  }
+
   @override
   void dispose() {
     _disposed = true;
