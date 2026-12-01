@@ -94,7 +94,7 @@ void main() {
     gate.complete(jsonResponse({'error': 'unavailable'}, status: 503));
     await pending;
     expect(vm.isLoading, isFalse);
-    expect(vm.errorMessage, 'No se pudieron cargar las tareas.');
+    expect(vm.errorMessage, 'La API respondió con HTTP 503.');
     expect(vm.isEmpty, isFalse);
     await vm.loadTasks();
     expect(vm.errorMessage, isNull);

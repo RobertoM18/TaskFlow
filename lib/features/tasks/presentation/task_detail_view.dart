@@ -1,3 +1,5 @@
+import '../../../core/task_failure.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -15,8 +17,16 @@ class TaskDetailView extends StatelessWidget {
     try {
       await context.read<TasksViewModel>().updateTask(task);
       if (context.mounted) _message(context, 'Tarea actualizada');
-    } catch (_) {
-      if (context.mounted) _message(context, 'No se pudo actualizar');
+    } catch (error) {
+      debugPrint('Error al guardar: $error');
+      if (context.mounted) {
+        _message(
+          context,
+          error is TaskFailure
+              ? error.message
+              : 'Ocurrió un problema inesperado.',
+        );
+      }
     }
   }
 
@@ -27,12 +37,11 @@ class TaskDetailView extends StatelessWidget {
   }
 
   Future<void> _edit(BuildContext context, Task task) async {
-    final title = await showDialog<String>(
+    await showDialog<void>(
       context: context,
-      builder: (_) => _EditTitleDialog(title: task.title),
+      barrierDismissible: false,
+      builder: (_) => _EditTitleDialog(task: task),
     );
-    if (!context.mounted || title == null) return;
-    await _update(context, task.copyWith(title: title));
   }
 
   Future<void> _delete(BuildContext context, Task task) async {
@@ -60,8 +69,16 @@ class TaskDetailView extends StatelessWidget {
         _message(context, 'Tarea eliminada');
         _back(context);
       }
-    } catch (_) {
-      if (context.mounted) _message(context, 'No se pudo eliminar la tarea');
+    } catch (error) {
+      debugPrint('Error al guardar: $error');
+      if (context.mounted) {
+        _message(
+          context,
+          error is TaskFailure
+              ? error.message
+              : 'Ocurrió un problema inesperado.',
+        );
+      }
     }
   }
 
@@ -157,15 +174,15 @@ class TaskDetailView extends StatelessWidget {
 }
 
 class _EditTitleDialog extends StatefulWidget {
-  const _EditTitleDialog({required this.title});
-  final String title;
+  const _EditTitleDialog({required this.task});
+  final Task task;
   @override
   State<_EditTitleDialog> createState() => _EditTitleDialogState();
 }
 
 class _EditTitleDialogState extends State<_EditTitleDialog> {
   final _form = GlobalKey<FormState>();
-  late final _controller = TextEditingController(text: widget.title);
+  late final _controller = TextEditingController(text: widget.task.title);
   @override
   void dispose() {
     _controller.dispose();
@@ -191,11 +208,34 @@ class _EditTitleDialogState extends State<_EditTitleDialog> {
         child: const Text('Cancelar'),
       ),
       FilledButton(
-        onPressed: () {
-          if (_form.currentState!.validate()) {
-            Navigator.pop(context, _controller.text.trim());
-          }
-        },
+        onPressed: context.watch<TasksViewModel>().isSaving
+            ? null
+            : () async {
+                final vm = context.read<TasksViewModel>();
+                if (vm.isSaving || !_form.currentState!.validate()) return;
+                try {
+                  await vm.updateTask(
+                    widget.task.copyWith(title: _controller.text.trim()),
+                  );
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Tarea actualizada')),
+                  );
+                  Navigator.pop(context);
+                } catch (error) {
+                  debugPrint('Error al editar: $error');
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        error is TaskFailure
+                            ? error.message
+                            : 'Ocurrió un problema inesperado.',
+                      ),
+                    ),
+                  );
+                }
+              },
         child: const Text('Guardar'),
       ),
     ],

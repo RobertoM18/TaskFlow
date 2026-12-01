@@ -1,3 +1,4 @@
+import '../../../core/task_failure.dart';
 import '../domain/task_draft.dart';
 
 import 'package:flutter/material.dart';
@@ -19,16 +20,7 @@ class TaskListView extends StatelessWidget {
   Future<void> _addTask(BuildContext context) async {
     final draft = await context.push<TaskDraft>('/new');
     if (!context.mounted || draft == null) return;
-    try {
-      await context.read<TasksViewModel>().createTask(
-        draft.title,
-        draft.description,
-        draft.priority,
-      );
-      if (context.mounted) _message(context, 'Tarea creada');
-    } catch (_) {
-      if (context.mounted) _message(context, 'No se pudo crear la tarea');
-    }
+    _message(context, 'Tarea creada');
   }
 
   void _message(BuildContext context, String message) {
@@ -43,8 +35,16 @@ class TaskListView extends StatelessWidget {
       if (context.mounted && changed) {
         _message(context, '¡Tarea completada con éxito!');
       }
-    } catch (_) {
-      if (context.mounted) _message(context, 'No se pudo actualizar');
+    } catch (error) {
+      debugPrint('Error al guardar: $error');
+      if (context.mounted) {
+        _message(
+          context,
+          error is TaskFailure
+              ? error.message
+              : 'Ocurrió un problema inesperado.',
+        );
+      }
     }
   }
 

@@ -1,3 +1,5 @@
+import '../../../core/task_failure.dart';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/task_repository.dart';
@@ -30,9 +32,11 @@ class TasksViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       await _repository.getTasks();
+    } on TaskFailure catch (failure) {
+      if (!_disposed) _errorMessage = failure.message;
     } catch (error) {
       if (!_disposed) {
-        _errorMessage = 'No se pudieron cargar las tareas.';
+        _errorMessage = 'Ocurrió un problema inesperado.';
         debugPrint('Error al cargar tareas: $error');
       }
     } finally {
@@ -62,11 +66,13 @@ class TasksViewModel extends ChangeNotifier {
 
   Future<void> addTask() async {
     if (!canCreateTasks) return;
-    await _repository.createTask(
-      userId: userId,
-      description: 'Tarea agregada desde TaskFlow.',
-      priority: 'Media',
-    );
+    await _mutate(() async {
+      await _repository.createTask(
+        userId: userId,
+        description: 'Tarea agregada desde TaskFlow.',
+        priority: 'Media',
+      );
+    });
   }
 
   Future<bool> completeNextTask() async {
@@ -81,8 +87,9 @@ class TasksViewModel extends ChangeNotifier {
 
   Future<bool> toggleTask(int id) async {
     final task = taskById(id);
-    return task != null &&
-        await _repository.setCompleted(id, !task.isCompleted);
+    if (task == null) return false;
+    await updateTask(task.copyWith(isCompleted: !task.isCompleted));
+    return true;
   }
 
   Future<void> createTask(

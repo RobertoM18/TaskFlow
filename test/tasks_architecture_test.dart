@@ -40,9 +40,9 @@ void main() async {
       expect(list.pendingTasks, 4);
       expect(list.completedTasks, 2);
       expect(service.readTasks().last['isCompleted'], isTrue);
-      expect(notifications, 2);
+      expect(notifications, 4);
       expect(await detail.toggleTask(999), isFalse);
-      expect(notifications, 2);
+      expect(notifications, 4);
       expect(() => repository.tasks.clear(), throwsUnsupportedError);
       expect(() => list.tasks.clear(), throwsUnsupportedError);
       final snapshot = service.readTasks();
@@ -87,7 +87,8 @@ void main() async {
     await expectLater(vm.toggleTask(1), throwsStateError);
     expect(vm.tasks, hasLength(5));
     expect(vm.taskById(1)?.isCompleted, isFalse);
-    expect(notifications, 0);
+    expect(notifications, 4);
+    expect(vm.isSaving, isFalse);
   });
 
   test(

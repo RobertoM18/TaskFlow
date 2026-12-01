@@ -1,3 +1,8 @@
+import 'package:provider/provider.dart';
+
+import '../../../core/task_failure.dart';
+import 'tasks_view_model.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,7 +36,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    final vm = context.read<TasksViewModel>();
+    if (vm.isSaving) return;
     if (!_formKey.currentState!.validate()) return;
     final draft = TaskDraft(
       title: _title.text.trim(),
@@ -39,7 +46,22 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       priority: _priority,
       dueDate: _dueDate,
     );
-    context.pop(draft);
+    try {
+      await vm.createTask(draft.title, draft.description, draft.priority);
+      if (mounted) context.pop(draft);
+    } catch (error) {
+      debugPrint('Error al crear: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is TaskFailure
+                ? error.message
+                : 'Ocurrió un problema inesperado.',
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _selectDate() async {
@@ -130,7 +152,12 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 child: const Text('Quitar fecha'),
               ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _submit, child: const Text('Guardar')),
+            FilledButton(
+              onPressed: context.watch<TasksViewModel>().isSaving
+                  ? null
+                  : _submit,
+              child: const Text('Guardar'),
+            ),
             TextButton(onPressed: _cancel, child: const Text('Cancelar')),
           ],
         ),

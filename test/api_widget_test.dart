@@ -122,7 +122,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     gate.complete(jsonResponse({}, status: 503));
     await tester.pumpAndSettle();
-    expect(find.text('No se pudieron cargar las tareas.'), findsOneWidget);
+    expect(find.text('La API respondió con HTTP 503.'), findsOneWidget);
     await tester.tap(find.text('Reintentar'));
     await tester.pumpAndSettle();
     expect(find.text('Todavía no hay tareas para mostrar.'), findsOneWidget);
@@ -198,7 +198,7 @@ void main() {
       expect(adapter.requests, hasLength(2));
       pending.complete(jsonResponse({}, status: 503));
       await tester.pumpAndSettle();
-      expect(find.text('No se pudieron cargar las tareas.'), findsOneWidget);
+      expect(find.text('La API respondió con HTTP 503.'), findsOneWidget);
       expect(find.text('Todavía no hay tareas para mostrar.'), findsNothing);
       await expectLater(
         find.byType(TaskFlowApp),

@@ -384,3 +384,38 @@ Capturas renderizadas por las pruebas de widgets con respuestas HTTP simuladas:
 - [Mensaje de retorno](test/evidence/formulario_retorno.png): Guardar devuelve el título sin espacios exteriores a la lista.
 
 La prueba también verifica título de dos caracteres y solo espacios, selección y eliminación de fecha, guardado sin fecha, cancelación sin mensaje, formulario limpio al reabrir y continuidad del detalle por id. El adaptador registra una única consulta inicial: el formulario no hace escrituras HTTP. Ejecutar `flutter test` para reproducir las verificaciones y comparar las capturas.
+
+
+## Sesión 11: explicar errores y permitir recuperarse
+
+El comportamiento actual amplía el CRUD de la sesión 10 sin mover carpetas ni realizar HTTP desde widgets. `TaskFailure` expone únicamente un mensaje comprensible. `RemoteTaskRepository` traduce errores de todas las operaciones; la información técnica se registra en consola.
+
+| Fallo | Mensaje visible |
+| --- | --- |
+| Conexión | Revisa tu conexión a internet. |
+| Timeout de conexión, envío o recepción | El servidor tardó demasiado. |
+| Respuesta 4xx o 5xx | La API respondió con HTTP seguido del código. |
+| Datos inválidos | La API devolvió datos inesperados. |
+| Fallo no previsto | Ocurrió un problema inesperado. |
+
+La carga libera su bandera en `finally` y ofrece Reintentar. La caché válida del Repository se conserva, pero la pantalla prioriza el error hasta recuperar la consulta. Crear, editar, eliminar y cambiar estado comparten `isSaving`; las solicitudes simultáneas se bloquean. Guardar permanece deshabilitado durante POST/PATCH, y los formularios conservan el texto ante un fallo. No hay reintentos automáticos de escrituras: un POST con respuesta perdida podría haberse procesado en el servidor.
+
+### Evidencia reproducible
+
+Capturas de la interfaz real renderizadas por pruebas de widgets con adaptador HTTP simulado, no capturas de una desconexión física ni de un teléfono:
+
+- [Fallo de conexión](test/evidence/error_red.png).
+- [Respuesta HTTP 404](test/evidence/error_http.png).
+- [Recuperación mediante Reintentar](test/evidence/recuperacion.png).
+
+`test/task_failure_test.dart` provoca conexión fallida, los tres tipos de timeout y HTTP 404/503; comprueba recuperación y que pulsar Guardar repetidamente produce un único POST. Las pruebas CRUD verifican que los fallos no publican cambios. La ruta de producción sigue siendo `/todos`; no se dejan rutas inexistentes ni fallos provocados.
+
+```sh
+flutter pub get
+dart format lib test
+flutter analyze
+flutter test
+flutter run -d chrome
+```
+
+Para reproducir las capturas: `flutter test --update-goldens test/task_failure_test.dart`. Para la comprobación manual, desconectar internet, actualizar, restaurar la conexión y reintentar. JSONPlaceholder continúa simulando las escrituras sin persistirlas.

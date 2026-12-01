@@ -1,3 +1,7 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../core/task_failure.dart';
 import '../domain/task.dart';
 import 'task_api_service.dart';
 import 'task_repository.dart';
@@ -14,7 +18,7 @@ class RemoteTaskRepository extends TaskRepository {
   bool get canCreateTasks => true;
   @override
   Future<List<Task>> getTasks() async {
-    final loaded = await _apiService.getTasks();
+    final loaded = await _request(_apiService.getTasks);
     if (!_disposed) {
       _tasks = List.unmodifiable(loaded);
       notifyListeners();
@@ -37,7 +41,9 @@ class RemoteTaskRepository extends TaskRepository {
     required String description,
     required String priority,
   }) async {
-    final response = await _apiService.createTask(title ?? 'Nueva tarea');
+    final response = await _request(
+      () => _apiService.createTask(title ?? 'Nueva tarea'),
+    );
     if (_tasks.any((task) => task.id == response.id)) {
       throw StateError(
         'Identificador repetido por la API simulada. Recarga la lista.',
@@ -51,6 +57,28 @@ class RemoteTaskRepository extends TaskRepository {
     return task;
   }
 
+  Future<T> _request<T>(Future<T> Function() operation) async {
+    try {
+      return await operation();
+    } on DioException catch (error) {
+      debugPrint('Error HTTP: $error');
+      if (error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.receiveTimeout ||
+          error.type == DioExceptionType.sendTimeout) {
+        throw const TaskFailure('El servidor tardó demasiado.');
+      }
+      if (error.response?.statusCode != null) {
+        throw TaskFailure(
+          'La API respondió con HTTP ${error.response!.statusCode}.',
+        );
+      }
+      throw const TaskFailure('Revisa tu conexión a internet.');
+    } on FormatException catch (error) {
+      debugPrint('Respuesta inválida: $error');
+      throw const TaskFailure('La API devolvió datos inesperados.');
+    }
+  }
+
   void _publish(List<Task> tasks) {
     if (_disposed) return;
     _tasks = List.unmodifiable(tasks);
@@ -59,7 +87,7 @@ class RemoteTaskRepository extends TaskRepository {
 
   @override
   Future<void> updateTask(Task task) async {
-    await _apiService.updateTask(task);
+    await _request(() => _apiService.updateTask(task));
     _publish([
       for (final item in _tasks)
         if (item.id == task.id) task else item,
@@ -68,7 +96,7 @@ class RemoteTaskRepository extends TaskRepository {
 
   @override
   Future<void> deleteTask(int id) async {
-    await _apiService.deleteTask(id);
+    await _request(() => _apiService.deleteTask(id));
     _publish(_tasks.where((task) => task.id != id).toList());
   }
 

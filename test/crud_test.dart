@@ -1,3 +1,5 @@
+import 'package:task_flow/core/task_failure.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -94,12 +96,9 @@ void main() {
       fail = true;
       await expectLater(
         repository.updateTask(edited.copyWith(title: 'No guardar')),
-        throwsA(isA<DioException>()),
+        throwsA(isA<TaskFailure>()),
       );
-      await expectLater(
-        repository.deleteTask(21),
-        throwsA(isA<DioException>()),
-      );
+      await expectLater(repository.deleteTask(21), throwsA(isA<TaskFailure>()));
       await expectLater(
         repository.createTask(
           title: 'Fallida',
@@ -107,7 +106,7 @@ void main() {
           description: '',
           priority: 'Media',
         ),
-        throwsA(isA<DioException>()),
+        throwsA(isA<TaskFailure>()),
       );
       expect(repository.tasks.first.title, 'Informe editado');
       expect(repository.tasks, hasLength(2));
@@ -193,9 +192,10 @@ void main() {
     await tap('Editar título');
     await tester.enterText(find.byType(TextFormField), 'Cambio fallido');
     await tap('Guardar');
-    expect(find.text('No se pudo actualizar'), findsOneWidget);
+    expect(find.text('La API respondió con HTTP 503.'), findsOneWidget);
     expect(find.text('Tarea actualizada'), findsNothing);
     expect(find.text('Informe actualizado'), findsOneWidget);
+    await tap('Cancelar');
     await tap('Eliminar tarea');
     await tap('Eliminar');
     expect(find.text('Informe actualizado'), findsOneWidget);
@@ -213,7 +213,7 @@ void main() {
       'Creación fallida',
     );
     await tap('Guardar');
-    expect(find.text('Creación fallida'), findsNothing);
+    expect(find.text('Creación fallida'), findsOneWidget);
     expect(find.text('Tarea creada'), findsNothing);
     expect(tester.takeException(), isNull);
   });
