@@ -1,0 +1,155 @@
+00:00 +0: loading D:/ProyectosFlutter/task_flow/test/widget_test.dart
+00:00 +0: D:/ProyectosFlutter/task_flow/test/widget_test.dart: (setUpAll)
+00:00 +0: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:03 +1: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:03 +2: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:03 +3: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:03 +4: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:03 +5: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:09 +6: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:09 +7: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:09 +8: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:09 +9: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:13 +9: D:/ProyectosFlutter/task_flow/test/api_test.dart: GET filtrado y PATCH; recargar restaura el valor remoto
+GET /todos?userId=2 → HTTP 200
+GET /todos?userId=2 → HTTP 200
+00:13 +10: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:14 +10: D:/ProyectosFlutter/task_flow/test/api_test.dart: Rechaza respuestas sin lista, campos inválidos, duplicados y otro usuario
+GET /todos?userId=2 → HTTP 200
+GET /todos?userId=2 → HTTP 200
+GET /todos?userId=2 → HTTP 200
+GET /todos?userId=2 → HTTP 200
+GET /todos?userId=2 → HTTP 200
+GET /todos?userId=2 → HTTP 200
+00:14 +11: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:14 +11: D:/ProyectosFlutter/task_flow/test/api_test.dart: Carga, error HTTP, reintento vacío y recuperación
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+GET /todos?userId=2 → HTTP 200
+GET /todos?userId=2 → HTTP 200
+00:14 +12: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:14 +12: D:/ProyectosFlutter/task_flow/test/api_test.dart: Timeout de red conserva caché y termina la carga
+GET /todos?userId=2 → HTTP 200
+Error HTTP: DioException [connection timeout]: null
+00:14 +13: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:14 +13: D:/ProyectosFlutter/task_flow/test/api_test.dart: Respuesta tardía después de dispose no notifica
+GET /todos?userId=2 → HTTP 200
+00:14 +14: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:17 +14: D:/ProyectosFlutter/task_flow/test/crud_test.dart: POST, PATCH y DELETE publican solo tras éxito; fallos conservan caché
+GET /todos?userId=2 → HTTP 200
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+GET /todos?userId=2 → HTTP 200
+00:17 +15: D:/ProyectosFlutter/task_flow/test/widget_test.dart: Navega por id, comparte estado y admite rutas inválidas
+00:18 +16: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Datos remotos, detalle por id y cambio mediante PATCH
+00:21 +16: D:/ProyectosFlutter/task_flow/test/task_failure_test.dart: Traduce DioExceptionType.connectionError y permite recuperar
+Error HTTP: DioException [connection error]: null
+00:21 +17: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Datos remotos, detalle por id y cambio mediante PATCH
+00:21 +17: D:/ProyectosFlutter/task_flow/test/task_failure_test.dart: Traduce DioExceptionType.connectionError y permite recuperar
+GET /todos?userId=2 → HTTP 200
+00:22 +18: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Datos remotos, detalle por id y cambio mediante PATCH
+00:22 +18: D:/ProyectosFlutter/task_flow/test/task_failure_test.dart: Traduce DioExceptionType.connectionTimeout y permite recuperar
+Error HTTP: DioException [connection timeout]: null
+GET /todos?userId=2 → HTTP 200
+00:22 +19: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Datos remotos, detalle por id y cambio mediante PATCH
+00:22 +19: D:/ProyectosFlutter/task_flow/test/task_failure_test.dart: Traduce DioExceptionType.receiveTimeout y permite recuperar
+Error HTTP: DioException [receive timeout]: null
+GET /todos?userId=2 → HTTP 200
+00:22 +20: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Datos remotos, detalle por id y cambio mediante PATCH
+00:22 +20: D:/ProyectosFlutter/task_flow/test/task_failure_test.dart: Traduce DioExceptionType.sendTimeout y permite recuperar
+Error HTTP: DioException [send timeout]: null
+GET /todos?userId=2 → HTTP 200
+00:22 +21: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Datos remotos, detalle por id y cambio mediante PATCH
+00:24 +21: D:/ProyectosFlutter/task_flow/test/crud_test.dart: CRUD visible, validación, cancelación y errores sin éxito
+GET /todos?userId=2 → HTTP 200
+00:24 +21: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Datos remotos, detalle por id y cambio mediante PATCH
+GET /todos?userId=2 → HTTP 200
+00:26 +22: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Datos remotos, detalle por id y cambio mediante PATCH
+00:27 +22: D:/ProyectosFlutter/task_flow/test/task_failure_test.dart: Red, HTTP y recuperación; Guardar no duplica POST
+Error HTTP: DioException [connection error]: null
+00:28 +23: D:/ProyectosFlutter/task_flow/test/crud_test.dart: CRUD visible, validación, cancelación y errores sin éxito
+00:28 +23: D:/ProyectosFlutter/task_flow/test/task_failure_test.dart: Red, HTTP y recuperación; Guardar no duplica POST
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 404 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 404 has the following meaning: "Client error - the request contains bad syntax or cannot be fulfilled"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+00:28 +23: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Muestra carga, error y reintento con lista vacía
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+GET /todos?userId=2 → HTTP 200
+00:28 +24: D:/ProyectosFlutter/task_flow/test/crud_test.dart: CRUD visible, validación, cancelación y errores sin éxito
+00:29 +24: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: El enlace directo espera la carga antes de buscar el id
+GET /todos?userId=2 → HTTP 200
+00:29 +25: D:/ProyectosFlutter/task_flow/test/crud_test.dart: CRUD visible, validación, cancelación y errores sin éxito
+00:30 +25: D:/ProyectosFlutter/task_flow/test/task_failure_test.dart: Red, HTTP y recuperación; Guardar no duplica POST
+GET /todos?userId=2 → HTTP 200
+00:30 +25: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Actualizar, vacío, error y Reintentar recuperan la misma sesión
+GET /todos?userId=2 → HTTP 200
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+GET /todos?userId=2 → HTTP 200
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+GET /todos?userId=2 → HTTP 200
+GET /todos?userId=2 → HTTP 200
+00:32 +26: D:/ProyectosFlutter/task_flow/test/crud_test.dart: CRUD visible, validación, cancelación y errores sin éxito
+00:32 +27: D:/ProyectosFlutter/task_flow/test/crud_test.dart: CRUD visible, validación, cancelación y errores sin éxito
+00:33 +28: D:/ProyectosFlutter/task_flow/test/crud_test.dart: CRUD visible, validación, cancelación y errores sin éxito
+00:34 +28: D:/ProyectosFlutter/task_flow/test/task_failure_test.dart: Red, HTTP y recuperación; Guardar no duplica POST
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+Error al crear: La API respondió con HTTP 503.
+00:34 +29: D:/ProyectosFlutter/task_flow/test/crud_test.dart: CRUD visible, validación, cancelación y errores sin éxito
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+Error al editar: La API respondió con HTTP 503.
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+Error al guardar: La API respondió con HTTP 503.
+Error HTTP: DioException [bad response]: This exception was thrown because the response has a status code of 503 and RequestOptions.validateStatus was configured to throw for this status code.
+The status code of 503 has the following meaning: "Server error - the server failed to fulfil an apparently valid request"
+Read more about status codes at https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+In order to resolve this exception you typically have either to verify and fix your request code or you have to fix the server code.
+
+Error al crear: La API respondió con HTTP 503.
+00:35 +30: D:/ProyectosFlutter/task_flow/test/api_widget_test.dart: Formulario valida, crea mediante POST y permite cancelar
+GET /todos?userId=2 → HTTP 200
+00:42 +31: D:/ProyectosFlutter/task_flow/test/task_widgets_test.dart: formulario rechaza título vacío sin crear tareas
+00:44 +32: D:/ProyectosFlutter/task_flow/test/task_widgets_test.dart: lista muestra estado vacío sin consultar la API
+00:44 +33: D:/ProyectosFlutter/task_flow/test/task_widgets_test.dart: lista muestra error y Reintentar recupera el estado vacío
+00:45 +34: All tests passed!

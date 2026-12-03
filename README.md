@@ -386,6 +386,30 @@ Capturas renderizadas por las pruebas de widgets con respuestas HTTP simuladas:
 La prueba también verifica título de dos caracteres y solo espacios, selección y eliminación de fecha, guardado sin fecha, cancelación sin mensaje, formulario limpio al reabrir y continuidad del detalle por id. El adaptador registra una única consulta inicial: el formulario no hace escrituras HTTP. Ejecutar `flutter test` para reproducir las verificaciones y comparar las capturas.
 
 
+## Pruebas de modelo, ViewModel y widgets
+
+Esta entrega añade cuatro comprobaciones esenciales independientes de internet:
+
+| Riesgo | Prueba |
+| --- | --- |
+| El JSON remoto usa `completed` y omite descripción y prioridad | `test/task_model_test.dart` verifica los seis campos y los valores de respaldo. |
+| Una carga vacía deja un estado incorrecto | `test/tasks_view_model_test.dart` comprueba carga, vacío y ausencia de error. |
+| Guardar acepta un título vacío | `test/task_widgets_test.dart` verifica el mensaje y que no se llama a crear. |
+| La lista no representa el estado vacío | `test/task_widgets_test.dart` monta la lista con cero tareas. |
+
+Se incluyen además dos pruebas de fallo y recuperación: una del ViewModel y otra del botón Reintentar. `test/fake_task_repository.dart` implementa el contrato observable actual en memoria, con CRUD y un error de carga configurable; no utiliza HTTP. Se adaptaron los ejemplos al paquete `task_flow`, al `userId` obligatorio, a `TaskListView` y al texto real del formulario. Cada prueba libera su ViewModel y repositorio.
+
+Para reproducir la entrega con las dependencias ya disponibles en caché:
+
+```sh
+flutter pub get --offline
+flutter analyze --no-pub
+flutter test --no-pub test/task_model_test.dart test/tasks_view_model_test.dart test/task_widgets_test.dart
+flutter test --no-pub --reporter expanded
+```
+
+La salida de la suite completa se conserva en [test/evidence/session12_flutter_test.txt](test/evidence/session12_flutter_test.txt). Las pruebas anteriores se mantienen: usan repositorios locales o adaptadores HTTP simulados. Los mensajes de errores HTTP en la salida corresponden a fallos provocados por esas pruebas; `tool/api_smoke_test.dart`, que consulta la API real, no forma parte de `flutter test`.
+
 ## Sesión 11: explicar errores y permitir recuperarse
 
 El comportamiento actual amplía el CRUD de la sesión 10 sin mover carpetas ni realizar HTTP desde widgets. `TaskFailure` expone únicamente un mensaje comprensible. `RemoteTaskRepository` traduce errores de todas las operaciones; la información técnica se registra en consola.
