@@ -27,6 +27,10 @@ remoto y el detalle de la tarea 21 (usuario 2). Evidencia de la aplicación real
 
 - [Nombre guardado antes de cerrar](test/evidence/preferencias_antes_reabrir.png).
 - [Nombre recuperado después de reabrir](test/evidence/preferencias_despues_reabrir.png).
+- [Acceso a Configuración desde la lista](test/evidence/preferencias_acceso_configuracion.png).
+- [Validación del nombre vacío](test/evidence/preferencias_nombre_vacio.png).
+- [Confirmación «Nombre guardado»](test/evidence/preferencias_nombre_guardado.png).
+- [Detalle disponible después de guardar](test/evidence/preferencias_detalle_conservado.png).
 
 La verificación real se hizo en web, no en Android ni Windows nativo. La instalación
 descargó las dependencias, pero la creación de enlaces de plugins para Windows
