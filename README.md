@@ -1,5 +1,47 @@
 # TaskFlow
 
+## Sesión 13: preferencias pequeñas
+
+Configuración se abre desde el engranaje del listado (`/settings`).
+`UserPreferences` usa `SharedPreferencesAsync` y la clave `user_name`: muestra
+**Estudiante** inicialmente y guarda el nombre sin espacios exteriores.
+El formulario rechaza nombres vacíos, evita guardados simultáneos y permite
+reintentar una lectura fallida. Comprueba `mounted` tras operaciones asíncronas.
+
+Es una **preferencia local, no una sesión autenticada**. No guarda contraseñas
+ni tokens; la API de práctica no necesita autenticación. En web, el dato pertenece
+al navegador y al origen (incluido el puerto). Borrar los datos elimina la
+preferencia. Las rutas de lista, detalle y creación se conservan. El nombre
+editable se muestra en Configuración; el saludo histórico del listado se conserva.
+
+`test/user_preferences_test.dart` verifica el nombre inicial, la clave, el recorte,
+la validación y la recuperación al reconstruir la app con almacenamiento simulado
+en memoria. Esa prueba no sustituye un reinicio real. La suite completa (36 pruebas)
+se registra en [resultado de pruebas](test/evidence/session13_flutter_test.txt).
+Las capturas previas del listado incluyen ahora el botón de Configuración.
+
+Comprobación real realizada en web: nombre inicial «Estudiante», guardado de
+«Roberto Mero», cierre de la pestaña y apertura de una nueva en el mismo origen.
+Configuración recuperó «Roberto Mero» sin Hot Reload. También se abrió el listado
+remoto y el detalle de la tarea 21 (usuario 2). Evidencia de la aplicación real:
+
+- [Nombre guardado antes de cerrar](test/evidence/preferencias_antes_reabrir.png).
+- [Nombre recuperado después de reabrir](test/evidence/preferencias_despues_reabrir.png).
+
+La verificación real se hizo en web, no en Android ni Windows nativo. La instalación
+descargó las dependencias, pero la creación de enlaces de plugins para Windows
+falló con `ERROR_INVALID_FUNCTION` entre C: y D:. `dart pub get` resolvió las
+dependencias; análisis, pruebas y ejecución web se completaron correctamente.
+
+Para comprobar persistencia, ejecutar `flutter run -d chrome --web-port 8787`,
+abrir Configuración, guardar un nombre y tomar una captura. Cerrar completamente
+la pestaña de TaskFlow, abrir otra vez el mismo origen y comprobar el campo en
+Configuración, tomando una segunda captura. En Android, cerrar y reabrir la app
+sin borrar sus datos. Hot Reload no demuestra persistencia.
+
+Validación: `dart format lib test/user_preferences_test.dart`, `flutter analyze`
+y `flutter test`.
+
 Aplicación Flutter para organizar tareas personales de estudio y trabajo.
 
 **Versión actual:** consulta por defecto las tareas remotas de JSONPlaceholder del usuario **2**. Las cinco tareas académicas del usuario 1 se conservan en el modo local. Consulta la sección «API de tareas» para ejecutar ambos modos y revisar la evidencia.
