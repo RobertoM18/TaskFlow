@@ -22,6 +22,8 @@ class TaskCard extends StatelessWidget {
               : Icons.radio_button_unchecked_rounded,
           color: task.isCompleted ? Colors.green : Colors.indigo,
           size: 30,
+          // El estado no depende solo del color: el lector lo anuncia.
+          semanticLabel: task.isCompleted ? 'Completada' : 'Pendiente',
         ),
 
         // Título de la tarea
@@ -58,7 +60,7 @@ class TaskCard extends StatelessWidget {
 
         // Acción visual de detalle
         trailing: IconButton(
-          tooltip: 'Ver detalle',
+          tooltip: 'Ver detalle de ${task.title}',
           onPressed: onTap,
           icon: const Icon(Icons.chevron_right_rounded),
         ),

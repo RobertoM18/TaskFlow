@@ -57,6 +57,38 @@ class TasksViewModel extends ChangeNotifier {
       ? '¡Excelente! No tienes tareas pendientes.'
       : '¡Sigue adelante, tú puedes!';
 
+  // Búsqueda y filtro: solo cambian qué se muestra, nunca el Repository.
+  String query = '';
+  bool onlyPending = false;
+
+  bool get hasActiveFilters => query.trim().isNotEmpty || onlyPending;
+
+  /// Lista derivada de [tasks]; la lista original no se modifica.
+  List<Task> get visibleTasks {
+    final text = query.trim().toLowerCase();
+    return tasks.where((task) {
+      final matchesText = task.title.toLowerCase().contains(text);
+      final matchesState = !onlyPending || !task.isCompleted;
+      return matchesText && matchesState;
+    }).toList();
+  }
+
+  void setQuery(String value) {
+    query = value;
+    notifyListeners();
+  }
+
+  void setOnlyPending(bool value) {
+    onlyPending = value;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    query = '';
+    onlyPending = false;
+    notifyListeners();
+  }
+
   Task? taskById(int? id) {
     for (final task in tasks) {
       if (task.id == id) return task;

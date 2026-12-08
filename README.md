@@ -1,5 +1,43 @@
 # TaskFlow
 
+## Sesión 14: buscar, filtrar y mejorar accesibilidad
+
+El listado permite **buscar por título** (sin distinguir mayúsculas ni espacios
+exteriores), activar **Solo pendientes**, combinar ambas opciones y pulsar
+**Limpiar filtros** para recuperar la lista completa ya cargada.
+
+- `TasksViewModel` agrega `query`, `onlyPending`, `visibleTasks`, `setQuery`,
+  `setOnlyPending` y `clearFilters`. `visibleTasks` es una **lista derivada** de
+  `tasks`: filtrar no modifica el Repository ni vuelve a consultar la API.
+- `task_search_controls.dart` guarda el `TextEditingController` en un
+  `StatefulWidget`, de modo que el texto y el foco se conservan al notificar
+  cambios; `dispose` libera el controlador.
+- Cero coincidencias muestra «No hay resultados para estos filtros.», distinto
+  del estado vacío de la API. «Mostrando X de Y tareas» es una región en vivo
+  que los lectores de pantalla anuncian.
+- El cuerpo del listado es un `CustomScrollView`: panel, búsqueda y tareas se
+  desplazan juntos, así con texto grande no hay desbordes.
+- Accesibilidad: todos los botones de solo icono tienen `tooltip`; «Listado de
+  tareas» se marca como encabezado; el estado de cada tarea se anuncia como
+  «Completada» o «Pendiente» y no depende solo del color (icono y tachado).
+
+`test/task_search_test.dart` cubre búsqueda sin mayúsculas, solo pendientes,
+ambas juntas, cero resultados, Limpiar, que la lista original no cambia y la
+pantalla con texto al 200 % sin excepciones. Registro: [resultado de pruebas](test/evidence/session14_flutter_test.txt).
+
+Evidencia (capturas generadas por la prueba de widgets):
+
+- [Filtros activos: «INFORME» + Solo pendientes](test/evidence/busqueda_filtros_activos.png).
+- [Cero resultados](test/evidence/busqueda_sin_resultados.png).
+- [Después de Limpiar filtros](test/evidence/busqueda_filtros_limpios.png).
+- [Texto grande (200 %)](test/evidence/busqueda_texto_grande.png).
+
+Las capturas del listado de sesiones anteriores se regeneraron porque ahora
+incluyen los controles de búsqueda. Se generaron en Linux; las capturas de
+otras pantallas pueden diferir en pocos píxeles entre sistemas operativos. Si
+`flutter test` falla solo por `Pixel test failed`, ejecutar
+`flutter test --update-goldens` en el equipo local.
+
 ## Sesión 13: preferencias pequeñas
 
 Configuración se abre desde el engranaje del listado (`/settings`).

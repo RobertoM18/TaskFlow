@@ -220,7 +220,7 @@ void main() {
       expect(find.text(rows.first['title'] as String), findsOneWidget);
       expect(adapter.requests, hasLength(5));
       // Una lista corta también permite deslizar para actualizar.
-      await tester.drag(find.byType(ListView), const Offset(0, 400));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
       await tester.pumpAndSettle();
       expect(adapter.requests, hasLength(6));
       await tester.tap(find.text(rows.first['title'] as String));
