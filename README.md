@@ -432,6 +432,19 @@ Capturas renderizadas por las pruebas de widgets con respuestas HTTP simuladas:
 La prueba también verifica título de dos caracteres y solo espacios, selección y eliminación de fecha, guardado sin fecha, cancelación sin mensaje, formulario limpio al reabrir y continuidad del detalle por id. El adaptador registra una única consulta inicial: el formulario no hace escrituras HTTP. Ejecutar `flutter test` para reproducir las verificaciones y comparar las capturas.
 
 
+## Sesión 14: búsqueda, filtros y accesibilidad
+
+El listado permite **Buscar por título** sin distinguir mayúsculas y recortando espacios exteriores, combinar la búsqueda con **Solo pendientes** y recuperar todas las tareas con **Limpiar filtros**. El campo conserva texto, cursor y foco durante las reconstrucciones. Los filtros derivan `visibleTasks` desde las tareas del usuario; no eliminan datos ni hacen consultas HTTP. El detalle y los contadores siguen usando la lista completa.
+
+Cuando los filtros no coinciden, aparece «No hay resultados para estos filtros.», separado del estado vacío remoto. Se mantienen carga, error, reintento y actualización. El contenido comparte un desplazamiento para permitir texto grande y teclado abierto. Las tarjetas anuncian «Pendiente» o «Completada» y los botones de icono conservan sus tooltips.
+
+`test/task_search_test.dart` verifica búsqueda, combinación, cambios de estado, limpieza sin consultas y texto al doble de tamaño. Las capturas se renderizan con pruebas de widgets y datos simulados, no con un teléfono:
+
+- [Filtros activos](test/evidence/filtros_activos.png).
+- [Después de limpiar](test/evidence/filtros_limpiados.png).
+
+Para reproducir las capturas: `flutter test --update-goldens test/task_search_test.dart`. Para una revisión manual, abrir lista y detalle, buscar un título con mayúsculas, activar Solo pendientes, buscar algo inexistente y limpiar. Repetir con tamaño de texto grande en Android.
+
 ## Pruebas de modelo, ViewModel y widgets
 
 Esta entrega añade cuatro comprobaciones esenciales independientes de internet:

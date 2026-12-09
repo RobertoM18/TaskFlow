@@ -13,6 +13,36 @@ class TasksViewModel extends ChangeNotifier {
 
   final TaskRepository _repository;
   final int userId;
+  String query = '';
+  bool onlyPending = false;
+
+  List<Task> get visibleTasks {
+    final text = query.trim().toLowerCase();
+    return tasks
+        .where(
+          (task) =>
+              task.title.toLowerCase().contains(text) &&
+              (!onlyPending || !task.isCompleted),
+        )
+        .toList();
+  }
+
+  void setQuery(String value) {
+    query = value;
+    notifyListeners();
+  }
+
+  void setOnlyPending(bool value) {
+    onlyPending = value;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    query = '';
+    onlyPending = false;
+    notifyListeners();
+  }
+
   static const dailyGoal = 5;
   bool _isLoading = false;
   bool _isSaving = false;
