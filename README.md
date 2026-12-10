@@ -1,5 +1,137 @@
 # TaskFlow
 
+Aplicación Flutter para estudiantes que necesitan organizar tareas de estudio y trabajo: consultar pendientes, crear tareas, editar su título, cambiar su estado y eliminarlas. Incluye búsqueda, filtro de pendientes y una preferencia local de nombre.
+
+Esta guía describe la entrega actual. Las sesiones anteriores se conservan al final como **historial**, incluidas propuestas que todavía no están implementadas.
+
+## Requisitos
+
+- Flutter SDK con Dart compatible con `^3.13.7`, según [pubspec.yaml](pubspec.yaml). Entorno de esta entrega: Flutter **3.47.8**, Dart **3.13.7**.
+- Git y acceso a internet para descargar dependencias y consultar la API pública.
+- Para Android: Android Studio con Android SDK, las herramientas que solicite `flutter doctor` y un emulador iniciado o teléfono con depuración USB autorizada. La configuración Android usa Java 17 y las versiones de SDK definidas por Flutter.
+- Para la alternativa web: Chrome. No requiere claves, tokens, archivo `.env` ni servidor propio.
+
+## Instalación
+
+Desde una terminal, clonar el repositorio y entrar en la carpeta que contiene `pubspec.yaml`:
+
+```sh
+git clone https://github.com/RobertoM18/TaskFlow.git
+cd TaskFlow
+flutter --version
+flutter doctor -v
+flutter pub get
+flutter devices
+flutter run
+```
+
+Si ya tienes el repositorio, empieza en su raíz y omite el clon. Con varios dispositivos, selecciona uno cuando Flutter lo solicite o usa `flutter run -d ID_DEL_DISPOSITIVO`, sustituyendo ese identificador por el mostrado en `flutter devices`. Si Android tiene licencias pendientes, ejecuta `flutter doctor --android-licenses` y vuelve a comprobar `flutter doctor`.
+
+Alternativa web y modo de demostración local:
+
+```sh
+flutter run -d chrome --web-port 8787
+flutter run -d chrome --web-port 8787 --dart-define=USE_LOCAL_TASKS=true
+```
+
+El modo predeterminado consulta las tareas remotas del usuario ficticio **2**. El modo local utiliza cinco tareas del usuario **1**, sin consultar la API; sus cambios viven en memoria. Detén la ejecución anterior antes de reutilizar el puerto. Mantener el mismo puerto en web permite comprobar la preferencia de nombre en el mismo origen. `q` detiene `flutter run`; después de cambiar dependencias o modo de datos, vuelve a ejecutar la aplicación.
+
+Si no aparece un dispositivo Android, inicia el emulador o conecta y autoriza el teléfono. Si `flutter pub get` falla, resuelve primero el error indicado; no continúes con dependencias incompletas. En este equipo hubo anteriormente un fallo de enlaces de plugins Windows entre discos C: y D:; la evidencia histórica corresponde a web y no acredita Windows nativo.
+
+## Recorrido de la aplicación
+
+1. **Inicio y lista (`/`):** espera la consulta; aparecen tareas, carga, vacío o error con Reintentar. Actualizar y el gesto de deslizar vuelven a consultar.
+2. **Detalle (`/task/:id`):** toca una tarjeta y verifica título, identificador, usuario, prioridad y estado. Un id desconocido muestra «Tarea no encontrada».
+3. **Crear (`/new`):** pulsa Nueva tarea o Agregar, escribe un título de al menos tres caracteres y guarda. Descripción y prioridad se conservan en la sesión; la fecha opcional no se almacena en `Task`.
+4. **Editar y eliminar:** desde el detalle, Editar título abre un diálogo; el botón de estado marca o reabre la tarea. Eliminar requiere confirmación. Las operaciones muestran éxito después de finalizar o un error si fallan.
+5. **Buscar:** combina Buscar por título y Solo pendientes. La búsqueda ignora mayúsculas y espacios exteriores; Limpiar filtros restaura la lista sin consultar ni borrar datos. Cero coincidencias es distinto de una respuesta vacía de la API.
+6. **Configuración (`/settings`):** guarda un nombre no vacío. Se recupera del almacenamiento local; no cambia el saludo fijo del listado ni autentica al usuario.
+
+## Arquitectura
+
+**View → TasksViewModel → TaskRepository → TaskApiService → API** en modo remoto. Provider comparte el estado entre lista y detalle. El repositorio publica una lista inmutable después de operaciones exitosas; el ViewModel deriva filtros y contadores. Las vistas no realizan HTTP.
+
+| Archivo o ruta | Responsabilidad y punto de entrada |
+| --- | --- |
+| [lib/main.dart](lib/main.dart) | Inicia `TaskFlowApp`. |
+| [lib/app/task_flow_app.dart](lib/app/task_flow_app.dart) | Inyecta servicios, repositorio y ViewModel; elige modo local/remoto. |
+| [lib/app/app_router.dart](lib/app/app_router.dart) | Define `/`, `/new`, `/task/:id` y `/settings`. |
+| [lib/features/tasks/domain/task.dart](lib/features/tasks/domain/task.dart) | Modelo, validación JSON y `copyWith`. |
+| [lib/features/tasks/presentation/](lib/features/tasks/presentation/) | Lista, detalle, formulario, controles de búsqueda y `tasks_view_model.dart`. |
+| [lib/features/tasks/data/task_repository.dart](lib/features/tasks/data/task_repository.dart) | Contrato observable de datos y operaciones CRUD. |
+| [lib/features/tasks/data/remote_task_repository.dart](lib/features/tasks/data/remote_task_repository.dart) | Caché de sesión, publicación de cambios y traducción de fallos. |
+| [lib/features/tasks/data/task_api_service.dart](lib/features/tasks/data/task_api_service.dart) | Solicitudes Dio, URL, usuario, tiempos de espera y validación de respuestas. |
+| [lib/features/tasks/data/local_task_repository.dart](lib/features/tasks/data/local_task_repository.dart) | Alternativa en memoria mediante `LocalTaskService`. |
+| [lib/core/user_preferences.dart](lib/core/user_preferences.dart) | Preferencia `user_name` con `SharedPreferencesAsync`. |
+| [test/](test/) | Pruebas de modelo, capas, widgets y flujos con datos controlados. |
+
+## API y limitaciones
+
+Base configurada: `https://jsonplaceholder.typicode.com`. No requiere autenticación. El detalle usa la tarea ya cargada en el repositorio, sin GET individual.
+
+| Operación | Solicitud usada por la app | Campos |
+| --- | --- | --- |
+| Listar | `GET /todos?userId=2` | Respuesta: lista de `id`, `userId`, `title`, `completed`. |
+| Crear | `POST /todos` | Envía `title`, `completed: false`, `userId: 2`. |
+| Editar título o estado | `PATCH /todos/{id}` | Envía `title` y `completed`. |
+| Eliminar | `DELETE /todos/{id}` | Sin cuerpo. |
+
+`completed` se adapta a `Task.isCompleted`. Si faltan descripción y prioridad, se muestran «Sin descripción (API)» y «Sin prioridad (API)». Los ids y usuarios deben ser positivos; se rechazan tipos inválidos, ids repetidos y tareas de otro usuario.
+
+**JSONPlaceholder simula las escrituras: no guarda cambios permanentes.** Recargar recupera los datos remotos originales. Una tarea creada puede recibir el mismo id que otra creación; el repositorio rechaza duplicados. Editar una tarea recién creada puede fallar porque no existe en el servidor: practica PATCH con una tarea de la consulta inicial.
+
+La edición actual permite cambiar título y estado, no descripción ni prioridad desde el detalle. La fecha del formulario no persiste. Los filtros y las tareas están en memoria; solo el nombre de Configuración usa almacenamiento local. El contador «Hoy» es una demostración con meta de cinco, sin seguimiento de fechas. No hay cuentas, autorización real, sincronización sin conexión ni backend propio. El APK release usa actualmente firma de depuración y el identificador de ejemplo: no es una entrega preparada para publicar en una tienda.
+
+## Pruebas
+
+Ejecuta desde la raíz y corrige cualquier error antes de continuar:
+
+```sh
+dart format lib test
+flutter analyze
+flutter test
+git diff --check
+```
+
+La suite habitual usa repositorios en memoria y respuestas HTTP simuladas; no depende de la disponibilidad de JSONPlaceholder. Cubre navegación, validación, CRUD exitoso y fallido, recuperación, búsqueda y preferencias. Algunas pruebas comparan capturas; no actualices sus referencias sin revisar visualmente el cambio. La prueba de preferencias reconstruye la app con almacenamiento simulado y no sustituye cerrar y reabrir una app real.
+
+Consulta real opcional, con internet y sin escrituras remotas:
+
+```sh
+flutter test tool/api_smoke_test.dart
+```
+
+Esta consulta actualiza `test/evidence/api_http.txt` y `api_tasks.json`. Para compilar un APK de desarrollo, una vez que las comprobaciones anteriores pasen y Android esté configurado: `flutter build apk --debug`. El resultado esperado está en `build/app/outputs/flutter-apk/app-debug.apk`; no se versiona el binario.
+
+## Capturas
+
+Las siguientes imágenes proceden de pruebas de widgets con datos controlados; permiten revisar las pantallas sin ejecutar la app y no acreditan una prueba física en Android.
+
+| Pantalla o flujo | Evidencia |
+| --- | --- |
+| Lista | [Listado remoto](test/evidence/listado_api.png) |
+| Detalle | [Detalle de tarea](test/evidence/detalle_api.png) |
+| Formulario | [Formulario válido](test/evidence/formulario_valido.png) y [validación](test/evidence/formulario_errores.png) |
+| Error y recuperación | [Error de red](test/evidence/error_red.png) y [recuperación](test/evidence/recuperacion.png) |
+| Búsqueda | [Filtros activos](test/evidence/filtros_activos.png) y [filtros limpiados](test/evidence/filtros_limpiados.png) |
+
+Las capturas de preferencias de la sesión 13, conservadas en el historial, sí proceden de una ejecución web anterior.
+
+## Calidad y revisión por pares
+
+La salida de las comprobaciones de esta entrega y la lista de verificación se encuentran en [evidencia de calidad](test/evidence/entrega_calidad.md). Se distingue la verificación automatizada de las comprobaciones manuales pendientes.
+
+La revisión por un compañero **está pendiente**. Entrega únicamente el enlace del repositorio a otra persona y pídele clonar, instalar, iniciar, abrir lista y detalle, crear una tarea, filtrar y guardar un nombre siguiendo esta guía. Anota sistema, versión del SDK, paso confuso, mensaje de error y explicación oral necesaria; corrige el README y repite ese paso. No registres nombres personales ni credenciales del revisor en la evidencia.
+
+Antes de subir cambios, revisa `git diff`, `git diff --check` y `git status`. Añade solo archivos de la entrega; no incluyas claves, tokens, contraseñas, `.env`, `local.properties`, almacenes de firma ni configuraciones privadas.
+
+## Historial de sesiones
+
+<details>
+<summary>Ver documentación y evidencias de etapas anteriores</summary>
+
+Los textos siguientes se conservan como registro histórico. Las expresiones «actual», «pendiente» y «previsto» se refieren a cada sesión, no a la entrega presente. El contrato `/api/tasks`, la persistencia en servidor y los bocetos de edición completa son propuestas; la implementación vigente es la descrita arriba.
+
 ## Sesión 13: preferencias pequeñas
 
 Configuración se abre desde el engranaje del listado (`/settings`).
@@ -502,3 +634,5 @@ flutter run -d chrome
 ```
 
 Para reproducir las capturas: `flutter test --update-goldens test/task_failure_test.dart`. Para la comprobación manual, desconectar internet, actualizar, restaurar la conexión y reintentar. JSONPlaceholder continúa simulando las escrituras sin persistirlas.
+
+</details>

@@ -1,0 +1,4 @@
+00:00 +0: loading D:/ProyectosFlutter/task_flow/tool/api_smoke_test.dart
+00:00 +0: Consulta real del usuario elegido con Dio
+GET /todos?userId=2 → HTTP 200
+00:00 +1: All tests passed!
